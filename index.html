@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6e66">
+<title>SeeNote Check — 계약서·영수증 위험 문장 1초 하이라이트</title>
+<meta name="description" content="계약서·영수증·약관을 붙여넣으면 위험한 문장만 형광펜처럼 1초에 표시하고, 쉬운 해석과 수정 요청 멘트까지. 브라우저에서만 동작하는 무료 체크 데모.">
+<link rel="canonical" href="https://gyubinh001.github.io/seenote-check/">
+<meta property="og:title" content="SeeNote Check — 계약서·영수증 위험 문장 1초 하이라이트">
+<meta property="og:description" content="계약서·영수증·약관의 위험한 문장만 1초에 형광펜처럼 표시. 탭하면 쉬운 해석과 수정 요청 멘트까지. 입력 내용은 브라우저 안에서만 처리됩니다.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gyubinh001.github.io/seenote-check/">
+<meta property="og:site_name" content="SeeNote Check">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:image" content="https://gyubinh001.github.io/seenote-check/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SeeNote Check — 계약서·영수증의 위험한 문장만 1초에 형광펜처럼 하이라이트">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SeeNote Check — 계약서·영수증 위험 문장 1초 하이라이트">
+<meta name="twitter:description" content="위험한 문장만 1초에 형광펜처럼 표시하고, 쉬운 해석과 수정 요청 멘트까지. 브라우저 안에서만 동작합니다.">
+<meta name="twitter:image" content="https://gyubinh001.github.io/seenote-check/og-image.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6e66'/%3E%3Crect x='17' y='13' width='30' height='38' rx='4' fill='%23fffdf8'/%3E%3Crect x='22' y='24' width='20' height='5' rx='2' fill='%23d92d20'/%3E%3Crect x='22' y='33' width='14' height='5' rx='2' fill='%23ffd166'/%3E%3Crect x='22' y='42' width='18' height='3' rx='1.5' fill='%2317202e' opacity='.5'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f2eee4; --paper-2:#e9e3d4; --card:#fffdf8; --ink:#17202e; --ink2:#3a4558; --muted:#6a7487;
+  --line:#dcd4c2; --line-soft:#ebe5d7; --teal:#0f6e66; --teal-2:#0b5750; --teal-soft:#e1f1ee; --teal-line:#b9dcd6;
+  --high:#d92d20; --high-bg:#ffe1dd; --high-soft:#fff0ee;
+  --mid:#b54708; --mid-bg:#ffe8b3; --mid-soft:#fff6df;
+  --check:#0f6e66; --check-bg:#c9efe7; --check-soft:#e8f6f3;
+  --gold:#ffd166;
+  --radius:16px;
+  --shadow:0 1px 0 rgba(23,32,46,.04), 0 10px 24px -18px rgba(23,32,46,.35);
+  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Noto Serif CJK KR","Noto Serif KR","Nanum Myeongjo","Apple SD Gothic Neo",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html.sheet-open, body.sheet-open{overflow:hidden; overscroll-behavior:none}
+body{
+  background:#e5dfd1;
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+[hidden]{display:none !important}
+button{font-family:inherit; cursor:pointer}
+button:focus-visible, mark:focus-visible, textarea:focus-visible{outline:3px solid rgba(15,110,102,.45); outline-offset:2px}
+
+.app{
+  position:relative; max-width:480px; min-height:100vh; margin:0 auto;
+  background:
+    radial-gradient(700px 320px at 88% -6%, #fbf8f1 0%, rgba(251,248,241,0) 62%),
+    repeating-linear-gradient(0deg, rgba(23,32,46,.018) 0 1px, transparent 1px 26px),
+    var(--paper);
+  box-shadow:0 0 0 1px var(--line), 0 40px 90px -50px rgba(23,32,46,.55);
+  padding-bottom:calc(34px + env(safe-area-inset-bottom, 0px));
+  overflow-x:clip;
+}
+@media (max-width:520px){ .app{box-shadow:none; border-radius:0} }
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:30;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:calc(9px + env(safe-area-inset-top, 0px)) 14px 8px;
+  background:rgba(245,241,232,.9); backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex; align-items:center; gap:8px}
+.logo{width:30px; height:30px; display:block; flex:none}
+.brand-name{font-size:19px; font-weight:800; letter-spacing:-.03em; line-height:1}
+.brand-name span{color:var(--teal); font-weight:800}
+.brand-tag{display:block; font-size:10px; color:var(--muted); letter-spacing:.01em; margin-top:2px; line-height:1.2}
+.local-pill{
+  display:inline-flex; align-items:center; gap:5px; flex:none;
+  font-size:10.5px; font-weight:700; color:var(--teal);
+  background:var(--teal-soft); border:1px solid var(--teal-line);
+  border-radius:999px; padding:4px 8px; white-space:nowrap;
+}
+.local-pill i{width:6px; height:6px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 2px rgba(15,110,102,.15)}
+
+/* ---------- hero ---------- */
+.hero{padding:11px 16px 2px}
+.hero h1{
+  margin:0; font-size:21px; line-height:1.26; font-weight:800; letter-spacing:-.045em;
+}
+.hero h1 .hm{
+  background:linear-gradient(180deg, transparent 58%, var(--gold) 58%, var(--gold) 94%, transparent 94%);
+  padding:0 1px; border-radius:2px;
+}
+.hero p{margin:5px 0 0; font-size:12px; line-height:1.52; color:var(--ink2)}
+.hero p b{color:var(--teal); font-weight:800}
+.law-note{
+  margin-top:8px; display:flex; gap:6px; align-items:flex-start;
+  background:#fff6dc; border:1px solid #f0d48a; border-radius:10px;
+  padding:5px 8px; font-size:10.5px; line-height:1.48; color:#6b4a05;
+}
+.law-note b{font-weight:800}
+
+/* ---------- tabs ---------- */
+.tabs{
+  display:flex; gap:5px; padding:9px 10px 7px; overflow-x:auto; scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none; border:1px solid var(--line); background:var(--card); color:var(--ink2);
+  font-size:11.5px; font-weight:700; padding:6px 9px; border-radius:999px;
+  white-space:nowrap; transition:all .15s ease; letter-spacing:-.01em;
+}
+.tab:hover{border-color:#c9c1ad}
+.tab.active{background:var(--teal); border-color:var(--teal); color:#fff; box-shadow:0 6px 14px -8px rgba(15,110,102,.8)}
+
+/* ---------- paste ---------- */
+.paste-panel{margin:2px 14px 10px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px; box-shadow:var(--shadow)}
+.paste-panel label{display:block; font-size:12px; font-weight:800; color:var(--ink2); margin-bottom:6px}
+.paste-panel textarea{
+  width:100%; min-height:118px; resize:vertical; border:1px solid var(--line); border-radius:10px;
+  background:#fffefb; color:var(--ink); font-family:var(--sans); font-size:13px; line-height:1.6; padding:9px 10px;
+}
+.paste-panel textarea::placeholder{color:#9aa1ad}
+.paste-actions{display:flex; gap:8px; margin-top:8px}
+.btn{
+  border-radius:11px; font-weight:800; font-size:13px; padding:10px 12px; border:1px solid transparent;
+  transition:transform .08s ease, filter .15s ease;
+}
+.btn:active{transform:scale(.98)}
+.primary{background:var(--teal); color:#fff; flex:1}
+.primary:hover{filter:brightness(1.06)}
+.ghost{background:transparent; border-color:var(--line); color:var(--ink2)}
+.ghost:hover{background:#f6f2e8}
+
+/* ---------- scan animation ---------- */
+.scan-panel{margin:4px 14px 12px; background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:14px 14px 12px; box-shadow:var(--shadow)}
+.scan-paper{position:relative; height:104px; overflow:hidden; border-radius:10px; background:#fffefb; border:1px solid var(--line-soft); padding:14px 14px}
+.sline{height:9px; border-radius:5px; background:#e7e0cf; margin-bottom:9px}
+.sline.w80{width:80%}.sline.w95{width:95%}.sline.w70{width:70%}.sline.w90{width:90%}.sline.w60{width:60%}
+.sline.ghost{background:linear-gradient(90deg,#ffe1dd,#ffe8b3)}
+.scan-beam{
+  position:absolute; left:0; right:0; top:-30px; height:30px;
+  background:linear-gradient(180deg, rgba(15,110,102,0), rgba(15,110,102,.28) 70%, rgba(15,110,102,.55));
+  border-bottom:2px solid var(--teal);
+  animation:beam .62s cubic-bezier(.3,.6,.4,1) forwards;
+}
+@keyframes beam{ from{transform:translateY(0)} to{transform:translateY(160px)} }
+.scan-caption{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12.5px; font-weight:700; color:var(--ink2)}
+.scan-caption b{margin-left:auto; color:var(--teal); font-weight:800}
+.spinner{width:14px; height:14px; border-radius:50%; border:2px solid var(--teal-line); border-top-color:var(--teal); animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- result head ---------- */
+.result{padding:2px 14px 0}
+.result-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:4px 2px 0}
+.doc-badge{
+  display:inline-block; font-size:10px; font-weight:800; letter-spacing:.06em; color:var(--teal);
+  background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:6px; padding:2px 6px;
+}
+.doc-title{margin:5px 0 0; font-size:19px; font-weight:800; letter-spacing:-.035em; line-height:1.25}
+.doc-sub{margin-top:2px; font-size:11px; color:var(--muted); line-height:1.45}
+.found-count{flex:none; text-align:right; padding-top:2px; min-width:74px}
+.found-count b{font-size:26px; font-weight:800; color:var(--teal); letter-spacing:-.04em; line-height:1}
+.found-count span{font-size:11px; font-weight:700; color:var(--ink2); margin-left:2px}
+.found-count small{display:block; font-size:10px; color:var(--muted); margin-top:2px}
+
+.sev-bar{display:flex; gap:6px; margin:8px 0 0; flex-wrap:wrap}
+.sev-chip{
+  display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800;
+  border-radius:999px; padding:4px 9px; border:1px solid transparent; line-height:1;
+}
+.sev-chip i{width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.85}
+.sev-chip b{font-size:11.5px}
+.sev-chip.high{color:var(--high); background:var(--high-soft); border-color:#f3c1bb}
+.sev-chip.mid{color:var(--mid); background:var(--mid-soft); border-color:#efd28f}
+.sev-chip.check{color:var(--check); background:var(--check-soft); border-color:var(--teal-line)}
+
+/* ---------- derived (SeeNote date math) ---------- */
+.derived{
+  margin-top:8px; background:#f7fbfa; border:1px solid var(--teal-line); border-radius:12px; padding:9px 10px 8px;
+}
+.derived-title{font-size:11px; font-weight:800; color:var(--teal); letter-spacing:.01em; margin-bottom:4px}
+.derived-row{display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px}
+.d-main{display:flex; align-items:baseline; gap:6px; min-width:0}
+.d-label{font-size:12px; font-weight:700; color:var(--ink2)}
+.d-date{font-size:15px; font-weight:800; letter-spacing:-.02em; color:var(--ink)}
+.d-day{font-size:11px; font-weight:800; border-radius:999px; padding:2px 7px; line-height:1.3}
+.d-day.ok{background:var(--teal-soft); color:var(--teal)}
+.d-day.soon{background:#ffe4cc; color:#b23c00}
+.d-day.past{background:var(--high-soft); color:var(--high)}
+.d-note{flex-basis:100%; font-size:10.5px; color:var(--muted); line-height:1.45}
+
+/* ---------- paper ---------- */
+.paper{
+  position:relative; margin-top:10px; background:#fffdf8;
+  border:1px solid #e0d8c6; border-radius:5px;
+  padding:12px 15px 16px;
+  box-shadow:0 1px 0 #fff inset, 0 14px 30px -22px rgba(23,32,46,.5), 0 2px 0 -1px #e6dfcf;
+  font-family:var(--serif); color:#1c2534; font-size:13.5px; line-height:1.92;
+  word-break:keep-all; overflow-wrap:anywhere;
+  background-image:linear-gradient(90deg, rgba(23,32,46,.035) 0 1px, transparent 1px);
+  background-size:100% 27px; background-position:0 38px;
+}
+.paper-top{
+  display:flex; justify-content:space-between; align-items:center; gap:8px;
+  font-family:var(--sans); font-size:9.5px; letter-spacing:.05em; color:var(--muted);
+  border-bottom:1px dashed #d9d1be; padding-bottom:6px; margin-bottom:8px;
+  text-transform:uppercase;
+}
+.paper-top span:first-child{color:var(--ink2); font-weight:800; letter-spacing:.02em}
+.clause{margin:0 0 10px}
+.clause:last-child{margin-bottom:0}
+.cl-h{
+  display:block; font-family:var(--sans); font-size:11px; font-weight:800; color:var(--teal);
+  letter-spacing:-.005em; margin-bottom:1px;
+}
+.no-risk{margin:12px 0 0; font-family:var(--sans); font-size:12px; color:var(--ink2); background:#f4f8f6; border:1px dashed var(--teal-line); border-radius:8px; padding:9px 10px}
+.paper-top + .clause{margin-top:0}
+
+/* highlighter marks */
+mark.hl{
+  background-color:transparent; color:inherit; cursor:pointer; padding:1px 2px 2px; margin:0 -1px; border-radius:3px;
+  background-repeat:no-repeat; background-position:left center; background-size:0% 100%;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  animation:sweep .52s cubic-bezier(.2,.72,.3,1) forwards;
+  animation-delay:var(--d,0ms);
+  transition:filter .12s ease;
+  text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:3px;
+}
+mark.hl:active{filter:brightness(.94)}
+mark.hl.high{
+  background-image:linear-gradient(180deg, transparent 10%, rgba(255,107,107,.40) 10%, rgba(255,107,107,.40) 93%, transparent 93%);
+  text-decoration-color:rgba(217,45,32,.55);
+}
+mark.hl.mid{
+  background-image:linear-gradient(180deg, transparent 10%, rgba(255,203,64,.58) 10%, rgba(255,203,64,.58) 93%, transparent 93%);
+  text-decoration-color:rgba(181,71,8,.45);
+}
+mark.hl.check{
+  background-image:linear-gradient(180deg, transparent 10%, rgba(92,205,184,.42) 10%, rgba(92,205,184,.42) 93%, transparent 93%);
+  text-decoration-color:rgba(15,110,102,.45);
+}
+@keyframes sweep{ to{ background-size:100% 100%; } }
+.hl-num{
+  display:inline-flex; align-items:center; justify-content:center;
+  min-width:15px; height:15px; padding:0 3px; margin-left:3px; vertical-align:1px;
+  border-radius:4px; color:#fff; font-family:var(--sans); font-size:9.5px; font-weight:800;
+  line-height:15px; text-decoration:none; letter-spacing:0;
+}
+.hl-num.high{background:var(--high)}
+.hl-num.mid{background:var(--mid)}
+.hl-num.check{background:var(--check)}
+@media (prefers-reduced-motion: reduce){
+  mark.hl{animation:none; background-size:100% 100%}
+  .scan-beam{animation-duration:.1s}
+  .spinner{animation-duration:.1s}
+  .sheet, .sheet-backdrop{animation:none}
+  .btn, .check-row, .tab, .copy-btn, .toast{transition:none}
+}
+
+.hint-row{
+  display:flex; gap:7px; align-items:center; margin:9px 2px 0; font-size:11.5px; color:var(--ink2);
+  background:rgba(255,253,248,.7); border:1px dashed var(--line); border-radius:10px; padding:7px 9px;
+}
+.hint-row b{color:var(--teal)}
+.hint-dot{font-size:13px}
+
+/* ---------- checklist ---------- */
+.checklist{margin-top:14px}
+.checklist h3{margin:0 0 6px 2px; font-size:14px; font-weight:800; letter-spacing:-.02em}
+.checklist h3 small{font-size:10.5px; font-weight:600; color:var(--muted); margin-left:5px}
+.checklist-items{display:flex; flex-direction:column; gap:6px}
+.check-row{
+  display:flex; gap:8px; align-items:flex-start; width:100%; text-align:left;
+  background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 9px;
+  color:var(--ink); box-shadow:0 1px 0 rgba(23,32,46,.03); transition:border-color .15s, transform .08s;
+}
+.check-row:hover{border-color:#c9c1ad}
+.check-row:active{transform:scale(.992)}
+.cr-num{
+  flex:none; display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px; border-radius:6px; color:#fff; font-size:11px; font-weight:800; margin-top:1px;
+}
+.cr-num.high{background:var(--high)} .cr-num.mid{background:var(--mid)} .cr-num.check{background:var(--check)}
+.cr-body{min-width:0; flex:1; display:block}
+.cr-top{display:flex; align-items:center; justify-content:space-between; gap:6px}
+.cr-cat{font-size:11.5px; font-weight:800; color:var(--ink); letter-spacing:-.01em}
+.cr-sev{font-size:9.5px; font-weight:800; border-radius:5px; padding:1px 5px; flex:none}
+.cr-sev.high{color:var(--high); background:var(--high-soft)}
+.cr-sev.mid{color:var(--mid); background:var(--mid-soft)}
+.cr-sev.check{color:var(--check); background:var(--check-soft)}
+.cr-text{
+  display:block; font-size:11.5px; color:var(--muted); margin-top:1px;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+/* ---------- pricing ---------- */
+.pricing{margin:22px 14px 0}
+.sec-head{display:flex; align-items:flex-end; justify-content:space-between; gap:8px; margin:0 2px 8px}
+.kicker{display:block; font-size:9.5px; font-weight:800; letter-spacing:.14em; color:var(--teal)}
+.sec-head h3{margin:1px 0 0; font-size:19px; font-weight:800; letter-spacing:-.035em}
+.preview-pill{font-size:10px; font-weight:700; color:var(--muted); background:rgba(255,253,248,.8); border:1px solid var(--line); border-radius:999px; padding:3px 8px; white-space:nowrap}
+.price-card{
+  position:relative; background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:13px 14px 13px; box-shadow:var(--shadow); margin-top:9px;
+}
+.price-card ul{margin:9px 0 11px; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px}
+.price-card li{font-size:12.5px; color:var(--ink2); padding-left:17px; position:relative; line-height:1.45}
+.price-card li::before{content:"✓"; position:absolute; left:0; top:0; color:var(--teal); font-weight:800; font-size:12px}
+.price-card li em{font-style:normal; color:var(--muted); font-size:10.5px}
+.pc-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.pc-name{font-size:14px; font-weight:800; letter-spacing:-.02em}
+.pc-price{font-size:20px; font-weight:800; letter-spacing:-.03em}
+.pc-price span{font-size:11px; font-weight:700; color:var(--muted); margin-left:1px}
+.pc-prices{display:flex; align-items:stretch; gap:8px; margin-top:6px}
+.pc-prices > div{flex:1; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:7px 9px}
+.pc-prices b{display:block; font-size:16px; font-weight:800; letter-spacing:-.02em; line-height:1.2}
+.pc-prices small{display:block; font-size:10px; opacity:.85; margin-top:2px}
+.pc-prices .or{align-self:center; flex:none; background:none; border:0; padding:0; font-size:10.5px; opacity:.85; font-weight:700}
+.plan-btn{width:100%; border-radius:11px; padding:10px 12px; font-size:13px; font-weight:800; border:1px solid transparent}
+.price-card.free .plan-btn{background:var(--teal-soft); color:var(--teal); border-color:var(--teal-line)}
+.price-card.pro{
+  background:linear-gradient(160deg, #0f6e66 0%, #0b5750 100%); border-color:#0a4b45; color:#fff;
+  box-shadow:0 18px 36px -22px rgba(11,87,80,.9);
+}
+.price-card.pro .pc-name{font-size:15px}
+.price-card.pro li{color:#e9f6f3}
+.price-card.pro li::before{color:var(--gold)}
+.price-card.pro li em{color:#a9d6cf}
+.price-card.pro .plan-btn{background:var(--gold); color:#3d2c00; margin-top:2px}
+.rec-badge{
+  position:absolute; top:-9px; right:12px; background:var(--gold); color:#3d2c00;
+  font-size:9.5px; font-weight:800; border-radius:999px; padding:3px 8px; letter-spacing:.01em;
+  box-shadow:0 4px 10px -6px rgba(0,0,0,.5);
+}
+.price-card.global .pc-name{font-size:14px}
+.price-foot{margin:8px 2px 0; font-size:10.5px; color:var(--muted); line-height:1.5}
+
+/* ---------- footer ---------- */
+.foot{margin:20px 16px 0; padding-top:12px; border-top:1px solid var(--line)}
+.foot p{margin:0 0 6px; font-size:10.5px; line-height:1.55; color:var(--muted)}
+.foot .foot-law{color:#6b4a05; background:#fff6dc; border:1px solid #f0d48a; border-radius:10px; padding:8px 10px; font-size:11px; margin-bottom:8px}
+.foot .foot-law b{font-weight:800}
+.foot .foot-links{margin-top:10px}
+.foot .foot-links a{color:var(--teal); font-weight:700; text-decoration:underline; text-underline-offset:2px}
+
+/* ---------- bottom sheet ---------- */
+.sheet-backdrop{position:fixed; inset:0; background:rgba(15,22,32,.45); z-index:55; backdrop-filter:blur(1.5px); animation:fade .2s ease; touch-action:none; overscroll-behavior:contain}
+@keyframes fade{from{opacity:0} to{opacity:1}}
+.sheet{
+  position:fixed; left:50%; bottom:0; transform:translateX(-50%); z-index:60;
+  width:min(480px,100%); max-height:86vh; display:flex; flex-direction:column;
+  background:var(--card); border-radius:22px 22px 0 0;
+  box-shadow:0 -18px 60px -12px rgba(10,18,28,.55);
+  animation:rise .26s cubic-bezier(.2,.8,.3,1);
+  padding-bottom:env(safe-area-inset-bottom,0);
+}
+@keyframes rise{from{transform:translate(-50%, 30px); opacity:.4} to{transform:translate(-50%,0); opacity:1}}
+.sheet-grab{width:38px; height:4px; border-radius:99px; background:#d5cdbb; margin:8px auto 2px; flex:none}
+.sheet-top{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 16px 0; flex:none}
+.sheet-tags{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.sheet-cat{font-size:12px; font-weight:800; color:var(--ink2)}
+.sheet-close{
+  flex:none; width:30px; height:30px; border-radius:50%; border:1px solid var(--line); background:#f7f3e9;
+  color:var(--ink2); font-size:13px; font-weight:800; line-height:1; display:inline-flex; align-items:center; justify-content:center;
+}
+.sheet-quote{
+  margin:8px 16px 0; padding:9px 12px; border-radius:10px; background:#f5f1e6; border-left:4px solid var(--teal);
+  font-family:var(--serif); font-size:12.5px; line-height:1.7; color:#1c2534; word-break:keep-all; overflow-wrap:anywhere;
+  max-height:110px; overflow:auto; flex:none;
+}
+.sheet-body{padding:2px 16px 8px; overflow:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain}
+.rule-block{padding:12px 0 4px; border-bottom:1px dashed var(--line)}
+.rule-block:last-child{border-bottom:0}
+.rule-cat{font-size:14px; font-weight:800; letter-spacing:-.02em; color:var(--ink)}
+.plain{margin:5px 0 0; font-size:13.5px; line-height:1.65; color:var(--ink2); word-break:keep-all; overflow-wrap:anywhere}
+.req-label{margin-top:10px; font-size:10.5px; font-weight:800; color:var(--teal); letter-spacing:.01em}
+.req-box{
+  margin-top:4px; background:var(--teal-soft); border:1px solid var(--teal-line); border-radius:11px;
+  padding:9px 11px; font-size:12.5px; line-height:1.62; color:#0c3f3a; word-break:keep-all; overflow-wrap:anywhere;
+}
+.req-box p{margin:0}
+.copy-btn{
+  margin-top:7px; width:100%; border:0; border-radius:11px; background:var(--teal); color:#fff;
+  font-size:12.5px; font-weight:800; padding:10px 10px; transition:background .15s, transform .08s;
+}
+.copy-btn:active{transform:scale(.985)}
+.copy-btn.copied{background:#1b8a55}
+.sheet-nav{
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:9px 16px; border-top:1px solid var(--line); background:#fbf8f1; flex:none;
+}
+.sheet-nav button{
+  border:1px solid var(--line); background:var(--card); color:var(--ink2); border-radius:10px;
+  font-size:12px; font-weight:700; padding:8px 11px;
+}
+.sheet-nav button:disabled{opacity:.35; cursor:default}
+.sheet-nav span{font-size:11.5px; font-weight:800; color:var(--muted); letter-spacing:.02em}
+.sheet-foot{padding:6px 16px 12px; font-size:10px; color:var(--muted); text-align:center; flex:none}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom, 0px)); transform:translate(-50%, 12px); z-index:90;
+  background:#17202e; color:#fff; font-size:12px; font-weight:700; padding:9px 15px; border-radius:999px;
+  opacity:0; pointer-events:none; transition:opacity .2s ease, transform .2s ease; max-width:86vw; text-align:center; overflow-wrap:anywhere;
+  box-shadow:0 10px 28px -12px rgba(0,0,0,.6);
+}
+.toast.show{opacity:1; transform:translate(-50%, 0)}
+
+@media (min-width:521px){
+  .app{border-radius:22px; margin-top:18px; margin-bottom:18px; min-height:calc(100vh - 36px)}
+  .topbar{border-radius:22px 22px 0 0}
+  .sheet{border-radius:22px; bottom:14px; max-height:min(86vh, 760px)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true">
+        <rect x="2" y="2" width="44" height="44" rx="12" fill="#0f6e66"/>
+        <path d="M8 23c4.5-6.6 9.8-9.8 16-9.8S35.5 16.4 40 23c-4.5 6.6-9.8 9.8-16 9.8S12.5 29.6 8 23z" fill="none" stroke="#fffdf8" stroke-width="2.8"/>
+        <circle cx="24" cy="23" r="4.8" fill="#fffdf8"/>
+        <path d="M13 37.5h15" stroke="#ffd166" stroke-width="5" stroke-linecap="round" opacity=".95"/>
+      </svg>
+      <div>
+        <div class="brand-name">SeeNote <span>Check</span></div>
+        <span class="brand-tag">계약서·영수증 위험 문장 1초 하이라이트</span>
+      </div>
+    </div>
+    <span class="local-pill"><i></i>내 기기에서만 · 로컬</span>
+  </header>
+
+  <section class="hero">
+    <h1>계약서·영수증,<br><span class="hm">위험한 문장만</span> 1초에.</h1>
+    <p>샘플을 고르거나 내 문서를 붙여넣으면 위험 문장을 <b>형광펜처럼</b> 표시하고, <b>쉬운 해석 + 수정 요청 멘트</b>를 보여드려요.</p>
+    <div class="law-note"><span>⚖️</span><span><b>법률 자문이 아닌 참고용 AI 체크리스트</b>예요. 서명·결제 전에 전문가(변호사·공인중개사 등) 확인을 권장해요.</span></div>
+  </section>
+
+  <nav class="tabs" id="tabs" role="tablist" aria-label="샘플 문서 선택">
+    <button class="tab active" type="button" role="tab" data-doc="freelance" aria-selected="true">프리랜서 계약</button>
+    <button class="tab" type="button" role="tab" data-doc="lease" aria-selected="false">월세 계약</button>
+    <button class="tab" type="button" role="tab" data-doc="receipt" aria-selected="false">구독 영수증</button>
+    <button class="tab" type="button" role="tab" data-doc="paste" aria-selected="false">직접 붙여넣기</button>
+  </nav>
+
+  <section id="pastePanel" class="paste-panel" hidden>
+    <label for="pasteText">점검할 계약서·영수증·약관 문장을 붙여넣으세요</label>
+    <textarea id="pasteText" rows="6" spellcheck="false" placeholder="예) 본 계약은 만료 30일 전까지 통지하지 않으면 동일한 조건으로 1년 자동 갱신된다.&#10;결제 후 7일이 지나면 환불이 불가합니다."></textarea>
+    <div class="paste-actions">
+      <button type="button" class="btn ghost" id="btnExample">예시 문장 넣기</button>
+      <button type="button" class="btn primary" id="btnAnalyze">1초 점검하기 🖍️</button>
+    </div>
+  </section>
+
+  <section id="scanPanel" class="scan-panel" hidden aria-live="polite">
+    <div class="scan-paper">
+      <div class="sline w80"></div>
+      <div class="sline w95"></div>
+      <div class="sline w70"></div>
+      <div class="sline w90 ghost"></div>
+      <div class="sline w60"></div>
+      <div class="scan-beam"></div>
+    </div>
+    <div class="scan-caption"><span class="spinner"></span><span id="scanText">위험 문장을 찾는 중…</span><b>1초</b></div>
+  </section>
+
+  <section id="result" class="result" hidden>
+    <div class="result-head">
+      <div>
+        <span class="doc-badge" id="docBadge">샘플 1 · 프리랜서 용역계약서</span>
+        <h2 class="doc-title" id="docTitle">용역계약서</h2>
+        <div class="doc-sub" id="docSub"></div>
+      </div>
+      <div class="found-count"><b id="hlCount">0</b><span>곳 발견</span><small id="scanTime">0.8초 만에</small></div>
+    </div>
+
+    <div class="sev-bar" id="sevBar" aria-label="위험도별 발견 수">
+      <span class="sev-chip high"><i></i>위험 <b id="nHigh">0</b></span>
+      <span class="sev-chip mid"><i></i>주의 <b id="nMid">0</b></span>
+      <span class="sev-chip check"><i></i>확인 <b id="nCheck">0</b></span>
+    </div>
+
+    <div class="derived" id="derived" hidden></div>
+
+    <article class="paper" id="paper" aria-label="분석된 문서 원문"></article>
+
+    <div class="hint-row"><span class="hint-dot">🖍️</span><span>형광펜 문장을 <b>탭</b>하면 쉬운 해석과 <b>수정 요청 멘트</b>가 열려요.</span></div>
+
+    <section class="checklist" id="checklist">
+      <h3>한눈에 체크리스트<small>탭하면 해석이 열려요</small></h3>
+      <div class="checklist-items" id="checklistItems"></div>
+    </section>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="sec-head">
+      <div><span class="kicker">PRICING</span><h3>요금제</h3></div>
+      <span class="preview-pill">미리보기 · 아직 결제되지 않아요</span>
+    </div>
+
+    <div class="price-card free">
+      <div class="pc-top"><span class="pc-name">무료 체험</span><span class="pc-price">0원</span></div>
+      <ul>
+        <li>하루 3건까지 점검</li>
+        <li>위험 문장 형광펜 하이라이트</li>
+        <li>문서당 핵심 해석 1개 + 수정 멘트 1회 복사</li>
+      </ul>
+      <button class="plan-btn" type="button" data-plan="free">지금 무료로 점검하기</button>
+    </div>
+
+    <div class="price-card pro">
+      <span class="rec-badge">추천 · 가장 많이 쓸 요금제</span>
+      <div class="pc-top"><span class="pc-name">프로</span></div>
+      <div class="pc-prices">
+        <div><b>건당 1,900원</b><small>필요할 때 한 번만</small></div>
+        <div class="or">또는</div>
+        <div><b>월 5,900원</b><small>월 4건부터 이득</small></div>
+      </div>
+      <ul>
+        <li>무제한 문서 점검</li>
+        <li>모든 위험 문장 해석 + 수정 요청 멘트 무제한</li>
+        <li>PDF 저장 · 체크리스트 내보내기 <em>(예정)</em></li>
+        <li>광고 없음</li>
+      </ul>
+      <button class="plan-btn" type="button" data-plan="pro">프로 시작하기 · 준비 중</button>
+    </div>
+
+    <div class="price-card global">
+      <div class="pc-top"><span class="pc-name">🌍 Global</span><span class="pc-price">$4.99<span>/mo</span></span></div>
+      <ul>
+        <li>해외 카드 결제 (USD · Stripe 예정)</li>
+        <li>영문 계약서·영수증 해석</li>
+        <li>글로벌 요금 자리표시자</li>
+      </ul>
+      <button class="plan-btn" type="button" data-plan="global">출시 알림 받기 · 준비 중</button>
+    </div>
+    <p class="price-foot">모든 가격은 자리표시자예요. 이 데모에서는 어떤 결제도 일어나지 않습니다.</p>
+  </section>
+
+  <footer class="foot">
+    <div class="foot-law">⚖️ <b>법률 자문이 아닌 참고용 AI 체크리스트입니다.</b> 분석 결과는 계약서 문구를 쉽게 이해하기 위한 일반 정보이며, 법적 효력이나 분쟁 결과를 보장하지 않습니다. 중요한 계약·결제는 변호사·공인중개사 등 전문가와 상담하세요.</div>
+    <p>SeeNote Check · MVP 3호 데모 · 입력한 내용은 이 브라우저 안에서만 처리되며 어디에도 전송·저장되지 않아요.</p>
+    <p>SeeNote의 ‘근거 문장을 그대로 보여주기 + 규칙 검증 + 기한 계산’ 방식을 이어받은 로컬 규칙 기반 프로토타입입니다.</p>
+    <p class="foot-links"><a href="terms.html">이용약관</a> · <a href="privacy.html">개인정보처리방침</a></p>
+  </footer>
+</div>
+
+<div class="sheet-backdrop" id="backdrop" hidden></div>
+<section class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-label="위험 문장 해석">
+  <div class="sheet-grab"></div>
+  <div class="sheet-top">
+    <div class="sheet-tags" id="sheetTags"></div>
+    <button type="button" class="sheet-close" id="sheetClose" aria-label="닫기">✕</button>
+  </div>
+  <blockquote class="sheet-quote" id="sheetQuote"></blockquote>
+  <div class="sheet-body" id="sheetBody"></div>
+  <div class="sheet-nav">
+    <button type="button" id="prevBtn">← 이전 문장</button>
+    <span id="sheetPos">1 / 1</span>
+    <button type="button" id="nextBtn">다음 문장 →</button>
+  </div>
+  <div class="sheet-foot">일반적인 참고 정보이며 법률 자문이 아니에요. 최종 판단은 전문가와 상담하세요.</div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+
+/* ============================================================
+   로컬 규칙 엔진 — 외부 API 없이 브라우저에서만 동작
+   ============================================================ */
+const SEV_RANK = { check: 1, mid: 2, high: 3 };
+const SEV_LABEL = { high: '위험', mid: '주의', check: '확인' };
+
+const RULES = [
+  { id: 'auto_renew', sev: 'high', label: '자동갱신', icon: '🔁',
+    re: /자동(으로)?\s*(?:[^.!?]{0,8}?)?(갱신|연장|재계약)|묵시적\s*갱신|동일한?\s*조건으로[^.!?]{0,12}(갱신|연장|재계약)|통지하지\s*(않|아니)[^.!?]{0,25}(갱신|연장|재계약)/,
+    neg: /(?:자동(?:으로)?\s*(?:[^.!?]{0,8}?)?(?:갱신|연장|재계약)|묵시적\s*갱신|동일한?\s*조건으로[^.!?]{0,12}(?:갱신|연장|재계약))[^.!?]{0,18}?(?:되지\s*않|하지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|없다|없습니다|없으며|없음|없이|아니다|아닙니다|아니며|금지|불가|원하지\s*않)|통지하지\s*(?:않|아니)[^.!?]{0,25}(?:갱신|연장|재계약)[^.!?]{0,12}?(?:되지\s*않|하지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|없다|없습니다|없음|아니)/g,
+    plain: `만료 전에 정해진 기한 안에 "갱신 안 함"이라고 알리지 않으면, 계약이 그대로 한 번 더 이어져요. 깜빡하면 1년을 더 묶일 수 있어요.`,
+    request: `만료 전에 통지하지 않아도 계약이 자동으로 갱신되지 않도록 '자동갱신 조항'을 삭제해 주세요. 갱신은 양쪽이 서면으로 합의할 때만 하는 것으로 바꿔 주시고, 통지 기한도 만료 30일 전에서 7일 전으로 줄여 주세요.` },
+
+  { id: 'auto_payment', sev: 'mid', label: '자동결제', icon: '💳',
+    re: /자동\s*결제|정기\s*결제|매\s*결제일에?[^.!?]{0,10}결제|정기적으로\s*결제|매월\s*(같은\s*날|자동)[^.!?]{0,8}결제/,
+    neg: /(?:자동\s*결제|정기\s*결제|매\s*결제일에?[^.!?]{0,10}결제|정기적으로\s*결제|매월\s*(?:같은\s*날|자동)[^.!?]{0,8}결제)[^.!?]{0,14}?(?:되지\s*않|하지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|없다|없습니다|없으며|없음|없이|아니다|아닙니다|아니며|금지|불가|원하지\s*않)/g,
+    plain: `다음 결제일에 카드에서 자동으로 돈이 빠져나가요. 해지하지 않는 한 매달 계속 결제돼요.`,
+    request: `결제 예정일 3일 전에 이메일과 문자로 미리 알려 주시고, 해지 요청 후에는 추가 결제가 되지 않도록 즉시 해지 처리해 주세요.` },
+
+  { id: 'penalty', sev: 'high', label: '위약금', icon: '💸',
+    re: /위약금|해약금|지체\s*상금|위약\s*벌금/,
+    neg: /위약금[^.!?]{0,12}?(?:없(?:다|습니다|으며|으나|음|이|는|어|습)|않는다|않습니다|않으며|않고|않는|않도록|않아도|않음|아니|면제|미부과|부과하지\s*않|청구하지\s*않)/g,
+    plain: `중간에 계약을 끊거나 의무를 어기면 정해진 금액을 물어내야 해요. 위약금이 과도하게 크면 법원이 줄여 줄 수도 있지만, 다투는 데 시간과 비용이 들어요.`,
+    request: `위약금은 실제 손해가 발생한 경우에만 그 손해액 범위 안에서 정산하고, 최대 금액(예: 월 대금의 1개월분)을 명시해 주세요. 상대방의 귀책사유로 계약이 끝날 때는 위약금을 청구하지 않는 것으로 수정해 주세요.` },
+
+  { id: 'damages', sev: 'high', label: '손해배상', icon: '⚠️',
+    re: /모든\s*손해|일체의?\s*손해|전부\s*배상|손해를?\s*(?:전부\s*|모두\s*)?배상(?:하여야|해야|한다|합니다|할\s*(?:책임|의무))|손해배상(?:금|액)|손해배상(?:을|를|은|는)?\s*(?:한다|합니다|하여야|해야|할\s*(?:책임|의무))|손해배상\s*책임(?:을|이)?\s*(?:진다|있습니다|있음)|손해\s*배상할\s*책임|손해에\s*대한\s*배상\s*책임/,
+    neg: /(?:모든\s*손해|일체의?\s*손해|전부\s*배상|손해를?\s*(?:전부\s*|모두\s*)?배상(?:하여야|해야|한다|합니다|할\s*(?:책임|의무))|손해배상(?:금|액)|손해배상(?:을|를|은|는)?\s*(?:한다|합니다|하여야|해야|할\s*(?:책임|의무))|손해배상\s*책임(?:을|이)?\s*(?:진다|있습니다|있음)|손해\s*배상할\s*책임)[^.!?]{0,14}?(?:하지\s*않|지지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|없다|없습니다|없으며|없음|없이|아니다|아닙니다|아니며|면제|면책)/g,
+    plain: `"모든 손해"를 배상하라는 문장은 범위가 끝없이 넓어요. 예상하지 못한 큰 금액을 물어낼 수도 있어요.`,
+    request: `손해배상 범위를 '을의 고의 또는 중대한 과실로 인해 실제 발생한 직접 손해'로 한정하고, 배상 한도액을 계약금액 이내로 정해 주세요.` },
+
+  { id: 'ip', sev: 'high', label: '저작권 귀속', icon: '©️',
+    re: /(?:저작권|지식\s*재산권|저작인격권|2차적\s*저작물|초상권)[^.!?]{0,60}?(?:귀속|양도|이전|승계|포기|행사하지\s*못|행사할\s*수\s*없|무상으로\s*(?:전부\s*)?(?:귀속|양도))|소유권[^.!?]{0,10}귀속|일체의?\s*권리[^.!?]{0,10}(?:귀속|양도)|무상으로\s*(?:전부\s*)?(?:귀속|양도)/,
+    neg: /(?:저작권|지식\s*재산권|저작인격권|2차적\s*저작물|초상권|소유권)[^.!?]{0,30}?(?:양도하지\s*않|이전하지\s*않|귀속되지\s*않|포기하지\s*않|행사하지\s*않|승계하지\s*않|않는다|않습니다|않으며|않고|않는|아니다|아닙니다|없다|없습니다|없음)|(?:저작권|지식\s*재산권|저작인격권|2차적\s*저작물|초상권)[^.!?]{0,40}?(?:원작자|창작자|작성자)에게\s*(?:귀속|유지|보유)/g,
+    plain: `내가 만든 작업물의 저작권·지식재산권이 전부 상대방에게 넘어간다는 뜻이에요. 포트폴리오에 못 쓰거나, 재사용·판매·2차 활용을 못 하게 될 수 있어요.`,
+    request: `작업물의 저작권은 '대금 전액을 받은 뒤' 양도하고, 제작자는 포트폴리오 및 홍보 목적으로 결과물을 사용할 수 있는 권리를 유지해 주세요. 2차적 저작물 작성권은 별도로 협의해 주세요.` },
+
+  { id: 'no_refund', sev: 'high', label: '환불 불가', icon: '🚫',
+    re: /환불[^.!?]{0,12}(불가|하지\s*않|제한|거절|되지\s*않|어렵|불가능)|청약\s*철회[^.!?]{0,12}(제한|불가|되지\s*않)|(취소|해약)[^.!?]{0,6}불가|환불되지\s*않/,
+    neg: /(?:환불|청약\s*철회)[^.!?]{0,16}?(?:(?:제한|거절|불가|불가능|어렵)[^.!?]{0,6}?(?:이|가|은|는)?\s*(?:없|아니|하지\s*않|되지\s*않)|가능하며[^.!?]{0,12}?제한이?\s*없)/g,
+    plain: `한 번 결제하면 취소하거나 마음이 바뀌어도 돈을 돌려받기 어렵다는 뜻이에요. 결제 버튼을 누르기 전에 조건을 꼭 확인하세요.`,
+    request: `서비스를 전혀 이용하지 않았거나 콘텐츠를 다운로드하지 않은 경우에는 결제 후 7일 이내 전액 환불이 가능하도록 문구를 수정해 주세요. 중도 해지 시에는 이용한 기간만큼만 공제하고 환불해 주세요.` },
+
+  { id: 'deposit_delay', sev: 'high', label: '보증금 반환 지연', icon: '🏠',
+    re: /보증금[^.!?]{0,30}(반환하지\s*않을\s*수|반환하지\s*않|반환을?\s*(거절|보류|지연)|돌려주지\s*않|반환\s*보류)/,
+    neg: /(?:보증금[^.!?]{0,30}?(?:반환|돌려)[^.!?]{0,10}?(?:지연|보류|거절)하지\s*않|반환하지\s*않는\s*것이\s*아니|보증금[^.!?]{0,30}?반환을?\s*(?:지연|보류)\s*(?:하지\s*않|없이)|보증금[^.!?]{0,30}?반환하지\s*않을\s*수\s*없)/g,
+    plain: `집을 빼줘도 보증금을 바로 돌려받지 못하고, 새 임차인이 들어올 때까지 기다려야 할 수 있어요. 보증금이 묶이면 다음 집 구하기가 어려워져요.`,
+    request: `보증금은 임차인이 퇴거하고 열쇠를 반납한 날부터 14일 이내에 반환해 주세요. 새 임차인 입주 여부와 관계없이 반환 기한을 못 박아 주세요.` },
+
+  { id: 'one_sided', sev: 'high', label: '일방 변경·해지', icon: '✏️',
+    re: /(?:사전\s*(?:통지|고지)\s*없이|동의\s*없이|임의로|일방적으로)[^.!?]{0,20}(?:변경|해지|종료|중단|해제|청구|명도|인상)|(?:임대인|갑|회사|사업자|플랫폼|운영자|발주처)(?:은|는|이|가)[^.!?]{0,40}(?:계약|이용|서비스|조건|요금|이용료|구독료)[^.!?]{0,18}(?:해지|종료|변경|해제|중단|인상)할\s*수\s*있/,
+    neg: /(?:사전\s*(?:통지|고지)\s*없이|동의\s*없이|임의로|일방적으로)[^.!?]{0,20}(?:변경|해지|종료|중단|해제|청구|명도|인상)[^.!?]{0,10}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|않겠|없다|없습니다|없음|아니다|아닙니다|금지)|(?:임대인|갑|회사|사업자|플랫폼|운영자|발주처)(?:은|는|이|가)[^.!?]{0,40}(?:계약|이용|서비스|조건|요금|이용료|구독료)[^.!?]{0,18}(?:해지|종료|변경|해제|중단|인상)할\s*수\s*없/g,
+    plain: `상대방이 내 동의 없이 계약 조건을 바꾸거나 계약을 끝낼 수 있다는 뜻이에요. 내 사정과 상관없이 조건이 바뀔 수 있어요.`,
+    request: `계약 조건 변경이나 해지는 양 당사자가 서면으로 합의한 경우에만 할 수 있도록 바꿔 주세요. 변경 시에는 최소 14일 전에 미리 통지하고, 동의하지 않으면 위약금 없이 해지할 수 있게 해 주세요.` },
+
+  { id: 'consent_deemed', sev: 'high', label: '동의 간주', icon: '🔔',
+    re: /(?:동의|승낙|수락|찬성|수신)[^.!?]{0,12}?(?:한\s*|된\s*|하는\s*)?것으로\s*(?:간주|본다|봅니다)|동의\s*간주/,
+    neg: /(?:것으로\s*(?:간주|본다|봅니다)|동의\s*간주)\s*(?:[은는이는를]\s*)?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도)|동의\s*간주[^.!?]{0,10}?(?:없|아니)/g,
+    plain: `내가 아무 말 안 해도 이미 동의한 것으로 처리될 수 있어요. 바뀐 조건을 몰랐는데 적용될 수 있어요.`,
+    request: `'동의한 것으로 간주' 문구는 삭제해 주세요. 마케팅 정보는 제가 별도로 동의한 경우에만 발송해 주세요.` },
+
+  { id: 'auto_renew_window', sev: 'mid', label: '해지 창구·기한', icon: '⏰',
+    re: /해지[^.!?]{0,25}(통해서만|만\s*(가능|할\s*수)|방문|전화)[^.!?]{0,10}|(고객센터|이메일|우편)[^.!?]{0,8}통해서만|\d+\s*(시간|일)\s*전까지[^.!?]{0,20}(해지|취소|요청)|해지\s*요청은[^.!?]{0,25}(전까지|통해서만)/,
+    neg: /(?:통해서만|만\s*(?:가능|할\s*수)|방문|전화|전까지)[^.!?]{0,14}?(?:필요(?:가|는)?\s*없|하지\s*않아도|않아도\s*(?:된다|됩니다|괜찮)|없이\s*(?:가능|해지|취소))/g,
+    plain: `해지하려면 정해진 기한 안에 정해진 방법(전화·고객센터 등)으로만 할 수 있어요. 하루라도 늦거나 다른 방법으로 알리면 해지가 안 될 수 있어요.`,
+    request: `해지 요청은 결제일 전일까지 앱·이메일 등 간단한 방법으로도 가능하게 해 주시고, 해지 승인 여부를 문자나 이메일로 보내 주세요.` },
+
+  { id: 'privacy', sev: 'mid', label: '개인정보 이전', icon: '🔐',
+    re: /국외[^.!?]{0,10}(이전|보관)|제3자[^.!?]{0,10}(제공|공개|이전)|마케팅\s*정보[^.!?]{0,10}(수신|발송)|개인정보[^.!?]{0,15}(제공|이전|위탁)/,
+    neg: /(?:국외|제3자|개인정보)[^.!?]{0,18}?(?:이전|보관|제공|공개|위탁)[^.!?]{0,10}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|아니다|아닙니다|아니며|없다|없습니다|없으며|없음|없이|금지)|마케팅\s*정보[^.!?]{0,12}?(?:수신|발송)[^.!?]{0,10}?(?:거부|거절|철회|동의하지\s*않|수신하지\s*않|원하지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|없다|없습니다|없음)/g,
+    plain: `내 데이터가 다른 회사에 제공되거나 해외 서버에 보관될 수 있다는 뜻이에요. 어떤 정보가 어디로 가는지 확인해 두는 게 좋아요.`,
+    request: `개인정보 제3자 제공 및 국외 이전은 별도 동의를 받는 항목으로 분리해 주세요. 이전 국가, 받는 회사, 이전 항목과 보유 기간을 구체적으로 알려 주세요.` },
+
+  { id: 'jurisdiction', sev: 'mid', label: '관할법원·준거법', icon: '⚖️',
+    re: /전속\s*관할|관할하는?\s*법원|관할\s*법원|준거법|법원으로\s*한다|법원에서\s*해결/,
+    neg: /(?:전속\s*관할|관할(?:하는|법원)|관할\s*법원|준거법|법원으로\s*한다|법원에서\s*해결)[^.!?]{0,12}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|아니다|아닙니다|아니며|없다|없습니다|없음|면제|제외)/g,
+    plain: `분쟁이 생기면 정해진 곳의 법원에서 재판을 받아야 해요. 상대방에게 유리한 먼 곳으로 정해져 있으면 내가 불리해요.`,
+    request: `분쟁 시 제 주소지를 관할하는 법원으로 정하거나, 양 당사자 합의로 정하도록 수정해 주세요.` },
+
+  { id: 'payment_condition', sev: 'mid', label: '대금 지급 조건', icon: '🧾',
+    re: /발주처[^.!?]{0,25}(수령|지급받|입금)[^.!?]{0,10}(후|때|이후)[^.!?]{0,20}(지급|정산|청구)|(검수|승인)[^.!?]{0,25}(전|후)[^.!?]{0,20}(지급|청구|정산)|검수[^.!?]{0,15}전까지[^.!?]{0,20}(청구할\s*수\s*없|지급하지\s*않)/,
+    neg: /(?:검수|승인)[^.!?]{0,25}(?:전|후)[^.!?]{0,20}?(?:지급|청구|정산)[^.!?]{0,8}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록)|발주처[^.!?]{0,25}(?:수령|지급받|입금)[^.!?]{0,10}(?:후|때|이후)[^.!?]{0,20}(?:지급|정산|청구)[^.!?]{0,8}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록)/g,
+    plain: `일을 다 끝내도 발주처에서 돈을 받은 뒤라거나 검수를 통과해야 돈을 받을 수 있어요. 지급 시점이 미뤄지거나 아예 못 받을 위험이 있어요.`,
+    request: `용역 대금은 결과물 인도 후 14일 이내에 지급해 주세요. 발주처의 대금 수령 여부와 상관없이 지급 기한을 정하고, 지연 시 지연이자를 지급해 주세요.` },
+
+  { id: 'payment_default', sev: 'high', label: '지급 거절 조항', icon: '❌',
+    re: /지급\s*의무는\s*발생하지\s*않|지급하지\s*않는다|대금(은|을)?\s*지급하지\s*않는다|지급하지\s*않기로\s*한다|지급하지\s*않아도\s*된다/,
+    neg: /(?:지급하지\s*않아도\s*(?:된다|됩니다)|지급하지\s*않아도\s*되는\s*것은\s*아니|지급\s*의무는\s*발생하지\s*않(?:는\s*것은|지\s*않)|지급하지\s*않을\s*의무는\s*없)/g,
+    plain: `상대방이 돈을 못 받으면 나에게도 돈을 안 줘도 된다는 뜻이에요. 내 일과 상관없이 대금을 떼일 수 있어요.`,
+    request: `발주처로부터 대금을 받지 못했더라도 을에 대한 지급 의무가 유지되도록 해당 문구를 삭제하고, 지급 기한과 지연이자를 명시해 주세요.` },
+
+  { id: 'unlimited_revisions', sev: 'mid', label: '무제한 수정', icon: '🔧',
+    re: /횟수\s*제한\s*없이|무상으로\s*(수정|재작업|보완)|무제한\s*(수정|재작업|보완)|(수정|재작업)[^.!?]{0,10}무상|끝없이\s*(수정|보완)/,
+    neg: /(?:횟수\s*제한\s*없이|무상으로\s*(?:수정|재작업|보완)|무제한\s*(?:수정|재작업|보완)|(?:수정|재작업)[^.!?]{0,10}무상|끝없이\s*(?:수정|보완))[^.!?]{0,14}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|아니다|아닙니다|아니며|아니라|없다|없습니다|없으며|없음|없이|불가|금지|유상|별도\s*(?:대가|비용|요금))/g,
+    plain: `횟수 제한 없이 공짜로 고쳐 줘야 한다는 뜻이에요. 마음에 들 때까지 끝이 없어 일정과 수익이 무너질 수 있어요.`,
+    request: `수정은 결과물당 2회, 1회당 소요 시간 3시간 이내로 정하고, 그 이상의 수정이나 기획 변경은 별도 대가를 지급하는 것으로 수정해 주세요.` },
+
+  { id: 'renewal_notice', sev: 'mid', label: '통지 기한', icon: '📅',
+    re: /만료\s*\d+\s*(?:일|개월|주)\s*전[^.!?]{0,25}?(?:해지|취소|통지|갱신|의사|거절|요청|알리|연장)|계약\s*만료\s*\d+\s*일\s*전|\d+\s*(?:시간|일)\s*전까지[^.!?]{0,15}(?:해지|취소|통지|요청|갱신)/,
+    neg: /(?:만료\s*\d+\s*(?:일|개월|주)\s*전|\d+\s*(?:시간|일)\s*전까지)[^.!?]{0,25}?(?:통지하지\s*않아도\s*(?:된다|됩니다)|통지하지\s*않아도\s*되|알릴\s*필요(?:가|는)?\s*없|하지\s*않아도\s*(?:된다|됩니다)|할\s*필요(?:가|는)?\s*없)/g,
+    plain: `갱신하거나 해지하려면 이 기한 안에 알려야 해요. 이 날짜를 넘기면 계약이 그대로 이어지거나 조건이 달라질 수 있어요.`,
+    request: `통지 방법을 이메일·문자로도 가능하게 하고, 만료 30일 전에 알림을 양 당사자에게 보내 주세요.` },
+
+  { id: 'late_fee', sev: 'mid', label: '연체료·지연이자', icon: '📈',
+    re: /연체\s*(료|이자|가산금)|지연\s*(이자|손해금|배상금)|가산금|연\s*\d+(\.\d+)?\s*%|일\s*\d+(\.\d+)?\s*%[^.!?]{0,10}(지급|부과|가산)/,
+    neg: /(?:연체\s*(?:료|이자|가산금)|지연\s*(?:이자|손해금|배상금)|가산금|연\s*\d+(?:\.\d+)?\s*%|일\s*\d+(?:\.\d+)?\s*%[^.!?]{0,10}(?:지급|부과|가산))[^.!?]{0,20}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|없다|없습니다|없으며|없음|없이|아니다|아닙니다|아니며|면제|초과하지\s*않|부과하지\s*않|청구하지\s*않|가산하지\s*않)/g,
+    plain: `기한을 넘겨서 내면 원래 금액에 이자나 가산금이 붙어요. 요율이 높으면 부담이 빠르게 커져요.`,
+    request: `지연이자는 연 12% 이내로 정하고, 부득이한 사정이 있으면 최대 7일까지 유예해 주세요.` },
+
+  { id: 'liability_waiver', sev: 'high', label: '책임 면제', icon: '🛡️',
+    re: /책임을\s*지지\s*않|책임을?\s*부담하지\s*않|일체의\s*책임[^.!?]{0,6}(?:지지|부담)|어떠한\s*손해도[^.!?]{0,15}책임[^.!?]{0,6}(?:지지|부담)|면책(?:된다|되며|됩니다|한다|한다는)|손해배상\s*(?:을|를|은|는|이|가)?\s*청구(?:권)?(?:를|을|은|는|이|가)?\s*[^.!?]{0,6}?(?:할\s*수\s*없|없다|없습니다|없음)|(?:손해를?\s*)?배상하지\s*않|배상할\s*책임이\s*없|보상하지\s*않/,
+    neg: /(?:책임을?\s*(?:면제|면책)하지\s*않|면책되지\s*않|면책은?\s*(?:없|적용되지\s*않|하지\s*않)|책임을\s*지지\s*않는\s*것이\s*아니|배상하지\s*않지\s*않)/g,
+    plain: `상대방이 어떤 손해를 내도 책임을 지지 않겠다는 뜻이에요. 내 쪽 피해를 보상받지 못할 수 있어요.`,
+    request: `상대방의 고의·과실로 발생한 손해에 대해서는 책임을 지도록 수정해 주세요. '일체의 책임을 지지 않는다'는 문구는 삭제해 주세요.` },
+
+  { id: 'liability_limit', sev: 'mid', label: '일방적 책임 제한', icon: '🧱',
+    re: /손해에\s*한하여|손해\s*중[^.!?]{0,15}한하여|직접\s*손해에\s*한|입증한\s*손해에\s*한하여|손해\s*범위[^.!?]{0,10}한정/,
+    plain: `상대방이 배상할 손해 범위를 '입증한 직접 손해'처럼 좁혀 놓았다는 뜻이에요. 예상되는 손해를 다 보상받지 못할 수 있어요.`,
+    request: `양 당사자가 동일한 기준으로 서로의 직접 손해에 대해 책임을 지도록 문구를 대칭으로 바꿔 주세요.` },
+
+  { id: 'short_trigger', sev: 'high', label: '즉시 해지 조건', icon: '⚡',
+    re: /\d+\s*일(?:이라도)?\s*연체|1회(?:라도)?\s*(?:미납|연체|위반)[^.!?]{0,25}(?:해지|해제|종료)|즉시\s*(?:계약(?:은|을)?\s*)?(?:해지|해제|종료|명도)(?:된|되|할|청구)|즉시\s*해지|단\s*1회[^.!?]{0,12}?(?:연체|미납|위반|지각|누락|해지|해제|종료)|하루라도\s*늦[^.!?]{0,20}(?:해지|해제|종료|해약|명도|위약|불이익|취소|무효)/,
+    neg: /(?:즉시\s*(?:계약(?:은|을)?\s*)?(?:해지|해제|종료|명도)|즉시\s*해지|단\s*1회|하루라도\s*늦|\d+\s*일(?:이라도)?\s*연체|1회(?:라도)?\s*(?:미납|연체|위반))[^.!?]{0,14}?(?:되지\s*않|하지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|아니다|아닙니다|아니며|없다|없습니다|없음|면제)/g,
+    plain: `단 하루 늦거나 한 번만 납부를 놓쳐도 바로 계약이 끝나고 퇴거해야 할 수 있어요. 잠깐의 실수로 계약이 해지되면 위험해요.`,
+    request: `차임은 2기분 이상 연체되고, 14일 이상의 보정 기회를 준 뒤에도 고치지 않았을 때에만 해지할 수 있도록 바꿔 주세요.` },
+
+  { id: 'restoration', sev: 'mid', label: '원상복구·노후화 부담', icon: '🧹',
+    re: /원상\s*복구|원래\s*상태로\s*복구|비용은\s*임차인이\s*전액\s*부담|(이사|이전)\s*비용[^.!?]{0,10}청구할\s*수\s*없|자연\s*(노후화|마모)[^.!?]{0,25}(임차인|교체|부담)|노후화[^.!?]{0,15}(임차인|교체|부담)/,
+    neg: /(?:원상\s*복구|원래\s*상태로\s*복구)[^.!?]{0,16}?(?:하지\s*않아도|하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|아니다|아닙니다|아니며|없다|없습니다|없으며|없음|면제|없이)|원상\s*복구[^.!?]{0,24}?(?:의무(?:는|가)?\s*없|비용은?\s*(?:임대인|갑|회사)|(?:임대인|갑|회사)(?:이|은|가|는)\s*(?:전액\s*)?부담)|자연\s*(?:노후화|마모)[^.!?]{0,25}?(?:임대인|갑|회사)(?:이|은|가|는)\s*(?:전액\s*)?부담|노후화[^.!?]{0,15}?(?:임대인|갑|회사)(?:이|은|가|는)\s*(?:전액\s*)?부담|(?:임대인|갑|회사|사업자)(?:은|는|이|가)[^.!?]{0,12}?(?:이사|이전)\s*비용[^.!?]{0,10}청구할\s*수\s*없/g,
+    plain: `집을 빼줄 때 수리 비용을 전액 내야 해요. 자연스럽게 낡은 부분까지 내 돈으로 고치라는 건 부담이 커요.`,
+    request: `자연 노후화나 임대인의 귀책으로 생긴 수리비는 임대인이 부담하고, 임차인은 입주 시 상태와 비교해 파손된 부분만 원상복구하는 것으로 수정해 주세요.` },
+
+  { id: 'move_in', sev: 'high', label: '전입신고 제한', icon: '🏡',
+    re: /전입\s*신고[^.!?]{0,20}(할\s*수\s*없|금지|제한|못|동의\s*없이)|확정\s*일자[^.!?]{0,15}(할\s*수\s*없|금지|제한)/,
+    neg: /(?:전입\s*신고|확정\s*일자)[^.!?]{0,20}?(?:제한|금지)[^.!?]{0,8}?(?:이|가|은|는)?\s*(?:없|아니|하지\s*않|되지\s*않)|(?:전입\s*신고|확정\s*일자)[^.!?]{0,20}?(?:할\s*수\s*없|못|금지|제한|동의\s*없이)[^.!?]{0,8}?(?:는\s*것[은이]\s*아니|지\s*않|하지\s*않)|금지하지\s*않/g,
+    plain: `전입신고를 못 하게 막는 문구예요. 전입신고를 못 하면 대항력이 생기지 않아, 집주인이 바뀌거나 경매가 될 때 보증금을 지키기 어려워요.`,
+    request: `전입신고는 임차인이 자유롭게 할 수 있도록 제한 문구를 삭제해 주세요. 임대인은 전입신고를 이유로 계약을 해지하거나 불이익을 주지 않는 것으로 정해 주세요.` },
+
+  { id: 'price_up', sev: 'mid', label: '가격 인상·할인 종료', icon: '🏷️',
+    re: /정가[^.!?]{0,10}청구|2회차부터[^.!?]{0,15}(?:정가|청구|결제|요금|할인|인상|원)|할인[^.!?]{0,12}(?:종료|끝|적용되지|1회)|(?:요금|구독료|이용료|월세|월\s*차임)[^.!?]{0,12}인상|인상될\s*수\s*있|인상됩니다/,
+    neg: /(?:정가[^.!?]{0,10}청구|2회차부터|할인[^.!?]{0,12}(?:종료|끝|적용되지|1회)|(?:요금|구독료|이용료|월세|월\s*차임)[^.!?]{0,12}인상|인상될\s*수\s*있|인상됩니다)[^.!?]{0,14}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|않을\s*수|아니다|아닙니다|아니며|없다|없습니다|없으며|없음|없이|면제)/g,
+    plain: `지금 싸게 써도 나중에 원래 가격이나 더 비싼 가격으로 청구될 수 있어요. 다음 결제일 금액을 미리 확인하세요.`,
+    request: `요금 인상은 최소 30일 전에 이메일로 미리 알려 주시고, 인상에 동의하지 않으면 위약금 없이 해지할 수 있게 해 주세요. 할인 종료일과 이후 청구 금액도 결제 전에 명확히 표시해 주세요.` },
+
+  { id: 'vat_extra', sev: 'check', label: '별도 비용', icon: '➕',
+    re: /부가\s*(?:가치세|세)\s*별도|별도\s*(?:부과|청구)|추가\s*청구될\s*수\s*있/,
+    neg: /(?:부가\s*(?:가치세|세)\s*별도|별도\s*(?:부과|청구)|추가\s*청구될\s*수\s*있)[^.!?]{0,10}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|아니다|아닙니다|아니며|아니라|없다|없습니다|없으며|없음|없이|면제)/g,
+    plain: `표시된 금액 외에 세금이나 추가 비용이 붙을 수 있어요. 실제로 내는 총액을 확인해 두세요.`,
+    request: `추가 비용이 있다면 총액이 얼마인지 명시해 주세요. 추가 비용은 사전에 서면으로 합의한 경우에만 청구해 주세요.` },
+
+  { id: 'exclusive', sev: 'mid', label: '독점·경업 제한', icon: '🔒',
+    re: /경업\s*금지|경쟁\s*(사|업체)[^.!?]{0,15}(취업|근무|거래|협업)|전속\s*계약|독점적?\s*(거래|계약|공급)|다른\s*(업체|거래처)[^.!?]{0,10}(거래|일)\s*할\s*수\s*없/,
+    neg: /(?:경업\s*금지|전속\s*계약|독점적?\s*(?:거래|계약|공급)|경쟁\s*(?:사|업체))[^.!?]{0,16}?(?:하지\s*않|되지\s*않|않는다|않습니다|않으며|않고|않는|않도록|않아도|아니다|아닙니다|아니며|아니라|없다|없습니다|없으며|없음|없이|금지하지\s*않|적용되지\s*않)|다른\s*(?:업체|거래처)[^.!?]{0,10}(?:거래|일)\s*할\s*수\s*없[^.!?]{0,8}?(?:는\s*것[은이]\s*아니|지\s*않)/g,
+    plain: `일정 기간 동안 다른 곳과 거래하거나 일을 못 하게 묶는 문구예요. 수입 기회가 줄어들 수 있어요.`,
+    request: `독점·경업금지 조항은 계약 기간 중, 같은 분야 경쟁 서비스에만 해당하도록 범위를 줄여 주세요. 계약 종료 후에는 적용되지 않게 해 주세요.` }
+];
+
+/* ============================================================
+   샘플 문서 3종 (모두 가상의 문서 · 실제 계약서 아님)
+   ============================================================ */
+const DOCS = {
+  freelance: {
+    key: 'freelance',
+    badge: '샘플 1 · 프리랜서 용역계약서',
+    title: '용역계약서',
+    sub: '갑 (주)미래콘텐츠 · 을 프리랜서 황OO · 2026. 12. 1. 작성',
+    derived: [
+      { label: '자동갱신 거절 통지 마감', date: '2027-01-29', note: '계약 만료 2027-02-28의 30일 전 · 이 날짜까지 서면 통지하지 않으면 1년 자동 갱신' }
+    ],
+    clauses: [
+      { h: '제1조 (목적)', t: '을은 갑이 의뢰하는 온라인 콘텐츠의 기획 및 제작 용역을 성실하게 수행한다.' },
+      { h: '제2조 (계약기간 및 갱신)', t: '본 계약의 기간은 2026년 12월 1일부터 2027년 2월 28일까지로 한다. 계약 만료 30일 전까지 어느 일방이 서면으로 갱신 거절의 의사를 통지하지 아니한 경우, 본 계약은 동일한 조건으로 1년간 자동으로 갱신된다.' },
+      { h: '제3조 (용역대금 및 지급)', t: '총 용역대금은 금 3,500,000원(부가가치세 별도)으로 한다. 갑은 발주처로부터 최종 대금을 수령한 후 30일 이내에 을에게 지급한다. 갑이 발주처로부터 대금을 지급받지 못한 경우, 을에 대한 대금 지급 의무는 발생하지 않는다.' },
+      { h: '제4조 (작업물의 권리 귀속)', t: '을이 제작한 모든 결과물의 저작권 및 2차적 저작물 작성권을 포함한 일체의 지식재산권은 대금 지급 여부와 관계없이 완성되는 즉시 갑에게 무상으로 전부 귀속된다. 을은 결과물에 대한 저작인격권을 행사하지 못한다.' },
+      { h: '제5조 (검수 및 수정)', t: '갑은 결과물 인도 후 5영업일 이내에 검수한다. 흠결이 있는 경우 을은 횟수 제한 없이 무상으로 수정하여야 하며, 검수가 완료되기 전까지는 대금을 청구할 수 없다.' },
+      { h: '제6조 (해지 및 위약금)', t: '계약기간 중 갑은 서면 통지로 언제든지 본 계약을 해지할 수 있다. 을의 귀책사유 없이 갑이 해지하는 경우에도, 갑은 총 용역대금의 10%를 지급하고 나머지 기간의 대금은 지급하지 않는다. 을이 중도 해지할 경우 총 용역대금의 30%를 위약금으로 즉시 지급하여야 한다.' },
+      { h: '제7조 (비밀유지·손해배상)', t: '을은 업무상 알게 된 일체의 정보를 제3자에게 누설하여서는 아니 되며, 이를 위반할 경우 발생하는 모든 손해를 배상하여야 한다. 갑은 을의 계약 위반으로 인한 손해 중 갑이 입증한 직접 손해에 한하여 배상한다.' },
+      { h: '제8조 (분쟁 해결)', t: '본 계약과 관련된 분쟁은 갑의 본사 소재지를 관할하는 법원을 전속 관할로 한다.' }
+    ]
+  },
+
+  lease: {
+    key: 'lease',
+    badge: '샘플 2 · 월세 임대차계약서',
+    title: '주택 임대차계약서',
+    sub: '임대인 김OO · 임차인 황OO · 인천광역시 중구 운서동 OO빌라 302호 · 보증금 10,000,000원 / 월 550,000원',
+    derived: [
+      { label: '갱신 통지 마감', date: '2027-10-19', note: '계약 만료 2027-12-19의 2개월 전 · 이 날짜까지 갱신 의사를 알리지 않으면 1년 자동 연장' }
+    ],
+    clauses: [
+      { h: '제1조 (목적물)', t: '임대인은 인천광역시 중구 운서동 소재 공동주택 302호를 임차인에게 주거용으로 임대한다.' },
+      { h: '제2조 (보증금 및 차임)', t: '보증금은 금 10,000,000원, 월 차임은 금 550,000원으로 하며 매월 말일에 임대인의 계좌로 입금한다. 관리비는 월 70,000원으로 별도 부과하며, 실제 사용량에 따라 추가 청구될 수 있다.' },
+      { h: '제3조 (계약기간 및 갱신)', t: '계약기간은 2026년 12월 20일부터 2027년 12월 19일까지로 한다. 임차인이 만료 2개월 전까지 갱신 의사를 통지하지 않으면 동일한 조건으로 1년간 자동 연장된다.' },
+      { h: '제4조 (중도 해지 및 위약금)', t: '임차인이 중도 퇴거할 경우 임대인에게 2개월분 월 차임 상당액을 위약금으로 지급하여야 하며, 남은 기간의 월 차임은 감면하지 않는다. 보증금은 신규 임차인이 입주할 때까지 반환하지 않을 수 있다.' },
+      { h: '제5조 (원상복구)', t: '임차인은 퇴거 시 내부 시설물을 원래 상태로 복구하여야 하며, 이에 소요되는 비용은 임차인이 전액 부담한다. 벽지·장판 등 자연 노후화로 인한 보수도 임차인의 비용으로 교체한다.' },
+      { h: '제6조 (계약의 해지)', t: '임차인이 차임을 3일이라도 연체하거나 관리비를 1회라도 미납한 경우, 임대인은 즉시 계약을 해지하고 명도를 청구할 수 있다.' },
+      { h: '제7조 (임대인의 해지)', t: '임대인은 건물의 매각·재건축 등을 이유로 계약을 해지할 수 있으며, 이 경우 임차인은 이사 비용을 청구할 수 없다.' },
+      { h: '제8조 (특약사항)', t: '반려동물을 사육하는 경우 계약은 즉시 해지되며 위약금 100만 원을 부과한다. 임차인은 임대인의 동의 없이 전입신고를 할 수 없다.' },
+      { h: '제9조 (관할법원)', t: '이 계약에 관한 분쟁은 임대인의 주소지를 관할하는 법원으로 한다.' }
+    ]
+  },
+
+  receipt: {
+    key: 'receipt',
+    badge: '샘플 3 · 구독·결제 영수증',
+    title: '구독 결제 영수증',
+    sub: 'MOONLY+ 프리미엄 월간 · 결제일 2026. 12. 15. 14:32 · 신용카드 •••• 4821 · 결제금액 12,900원',
+    derived: [
+      { label: '환불 요청 마감', date: '2026-12-29', note: '결제일 2026-12-15 + 14일 · 이용을 시작하지 않은 경우 이 날짜까지 환불 요청 가능' }
+    ],
+    clauses: [
+      { h: '결제 내역', t: 'MOONLY+ 프리미엄 월간 이용권 1개월, 이용 기간 2026년 12월 15일 ~ 2027년 1월 14일, 결제금액 12,900원(부가세 포함).' },
+      { h: '다음 결제', t: '다음 결제일은 2027년 1월 15일이며, 매월 같은 날 자동결제됩니다.' },
+      { h: '이용권 갱신', t: '이용권은 별도의 해지 요청이 없는 한 매 결제일에 1개월씩 자동으로 갱신됩니다.' },
+      { h: '해지 방법', t: '해지 요청은 다음 결제일 24시간 전까지 고객센터를 통해서만 가능합니다.' },
+      { h: '환불 정책', t: '디지털 콘텐츠를 다운로드하거나 이용을 시작한 경우 단순 변심에 의한 환불은 불가합니다. 이용을 시작하지 않은 경우 구입일로부터 14일 이내에 환불을 요청할 수 있습니다.' },
+      { h: '요금 안내', t: '첫 달 50% 할인은 최초 1회 결제에만 적용되며, 2회차부터는 정가 25,800원이 청구됩니다.' },
+      { h: '연간 이용권', t: '연간 이용권을 중도 해지하는 경우 잔여 기간 요금의 30%를 위약금으로 공제한 뒤 환불합니다.' },
+      { h: '요금 변경', t: '구독료는 사전 고지 없이 인상될 수 있으며, 변경된 요금은 다음 결제일부터 적용됩니다.' },
+      { h: '개인정보', t: '개인정보는 서비스 개선을 위해 국외 서버에 이전·보관될 수 있으며, 마케팅 정보 수신에 동의한 것으로 간주합니다.' },
+      { h: '준거법 및 관할', t: '본 약관은 미국 캘리포니아주 법을 준거법으로 하며, 분쟁은 캘리포니아주 법원에서 해결합니다.' }
+    ]
+  }
+};
+
+const PASTE_EXAMPLE = [
+  '제1조 (계약기간) 본 계약은 가입일로부터 1년간 유효하며, 만료 7일 전까지 해지하지 않으면 자동으로 갱신됩니다.',
+  '제2조 (요금) 회사는 사전 통지 없이 요금을 인상할 수 있습니다.',
+  '제3조 (환불) 결제 후 7일이 지나면 환불이 불가합니다.',
+  '제4조 (저작권) 회원이 게시한 콘텐츠의 저작권은 회사에 귀속됩니다.',
+  '제5조 (분쟁) 분쟁은 회사 본사 소재지를 관할하는 법원에서 해결합니다.'
+].join('\n');
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtDate = (iso) => { const [y, m, d] = iso.split('-'); return y + '.' + m + '.' + d; };
+
+function dday(iso) {
+  const target = new Date(iso + 'T00:00:00');
+  if (isNaN(target.getTime())) return { text: '날짜 확인 필요', cls: 'past' };
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.round((target - today) / 86400000);
+  if (diff < 0) return { text: '기한 ' + (-diff) + '일 지남', cls: 'past' };
+  if (diff === 0) return { text: 'D-day', cls: 'soon' };
+  return { text: 'D-' + diff, cls: diff <= 7 ? 'soon' : 'ok' };
+}
+
+function splitSentences(text) {
+  const out = [];
+  const closers = /["'\u201d\u2019\u300d\u300f\)\]\u3011]/;
+  let buf = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    buf += ch;
+    if (ch === '.' || ch === '!' || ch === '?') {
+      const prev = text[i - 1] || '';
+      let j = i + 1;
+      while (j < text.length && closers.test(text[j])) j++;
+      const next = text[j];
+      const prevDigit = /\d/.test(prev);
+      if (!prevDigit && (next === undefined || /\s/.test(next))) {
+        buf += text.slice(i + 1, j);
+        i = j - 1;
+        out.push(buf.trim());
+        buf = '';
+      }
+    }
+  }
+  if (buf.trim()) out.push(buf.trim());
+  return out.filter(Boolean);
+}
+
+/* ============================================================
+   Rule analysis
+   ============================================================ */
+function ruleMatches(sentence, rule) {
+  // negated / exempted phrasing is cut out (with a '.' barrier) before the risk regex runs
+  const target = rule.neg ? sentence.replace(rule.neg, '. ') : sentence;
+  return rule.re.test(target);
+}
+
+function analyze(paragraphs) {
+  const items = [];
+  const blocks = [];
+  let n = 0;
+  for (const p of paragraphs) {
+    const sents = splitSentences(p.text || p.t || '');
+    let html = '';
+    for (const s of sents) {
+      const rules = RULES.filter((r) => ruleMatches(s, r));
+      if (rules.length) {
+        let sev = 'check';
+        for (const r of rules) if (SEV_RANK[r.sev] > SEV_RANK[sev]) sev = r.sev;
+        const idx = n++;
+        items.push({ idx, sev, sentence: s, rules });
+        const delay = Math.min(idx, 8) * 70;
+        html += '<mark class="hl ' + sev + '" data-idx="' + idx + '" tabindex="0" role="button" aria-label="' +
+          SEV_LABEL[sev] + ' 문장 ' + (idx + 1) + ', 탭해서 해석 보기" style="--d:' + delay + 'ms">' +
+          esc(s) + '<span class="hl-num ' + sev + '">' + (idx + 1) + '</span></mark> ';
+      } else {
+        html += esc(s) + ' ';
+      }
+    }
+    blocks.push({ h: p.h || null, html: html.trim() });
+  }
+  return { items, blocks };
+}
+
+/* ============================================================
+   DOM refs
+   ============================================================ */
+const tabs = $$('.tab');
+const pastePanel = $('#pastePanel');
+const pasteText = $('#pasteText');
+const scanPanel = $('#scanPanel');
+const scanText = $('#scanText');
+const resultEl = $('#result');
+const docBadge = $('#docBadge');
+const docTitle = $('#docTitle');
+const docSub = $('#docSub');
+const hlCount = $('#hlCount');
+const scanTime = $('#scanTime');
+const nHigh = $('#nHigh');
+const nMid = $('#nMid');
+const nCheck = $('#nCheck');
+const derivedEl = $('#derived');
+const paper = $('#paper');
+const checklist = $('#checklist');
+const checklistItems = $('#checklistItems');
+const backdrop = $('#backdrop');
+const sheet = $('#sheet');
+const sheetTags = $('#sheetTags');
+const sheetQuote = $('#sheetQuote');
+const sheetBody = $('#sheetBody');
+const sheetPos = $('#sheetPos');
+const sheetClose = $('#sheetClose');
+const prevBtn = $('#prevBtn');
+const nextBtn = $('#nextBtn');
+const toastEl = $('#toast');
+
+let state = { items: [], blocks: [], docKey: null, activeIdx: 0, sheetOpen: false };
+let loadToken = 0;
+let lastSheetTrigger = null;
+const appEl = $('.app');
+
+/* ============================================================
+   Render
+   ============================================================ */
+function renderDoc(doc) {
+  const { items, blocks } = analyze(doc.clauses);
+  state.items = items;
+  state.blocks = blocks;
+  state.docKey = doc.key;
+
+  docBadge.textContent = doc.badge;
+  docTitle.textContent = doc.title;
+  docSub.textContent = doc.sub;
+  hlCount.textContent = String(items.length);
+  scanTime.textContent = '0.8초 만에';
+  nHigh.textContent = String(items.filter((i) => i.sev === 'high').length);
+  nMid.textContent = String(items.filter((i) => i.sev === 'mid').length);
+  nCheck.textContent = String(items.filter((i) => i.sev === 'check').length);
+
+  if (doc.derived && doc.derived.length) {
+    derivedEl.hidden = false;
+    derivedEl.innerHTML = '<div class="derived-title">🧮 SeeNote 날짜 계산</div>' + doc.derived.map((d) => {
+      const dd = dday(d.date);
+      return '<div class="derived-row">' +
+        '<div class="d-main"><span class="d-label">' + esc(d.label) + '</span><b class="d-date">' + esc(fmtDate(d.date)) + '</b></div>' +
+        '<span class="d-day ' + dd.cls + '">' + dd.text + '</span>' +
+        '<div class="d-note">' + esc(d.note) + '</div>' +
+        '</div>';
+    }).join('');
+  } else {
+    derivedEl.hidden = true;
+    derivedEl.innerHTML = '';
+  }
+
+  let paperHtml = '<div class="paper-top"><span>• ' + esc(doc.title) + '</span><span>' + (doc.key === 'paste' ? '직접 붙여넣은 텍스트' : '가상의 샘플 문서') + '</span></div>';
+  paperHtml += blocks.map((b) => {
+    if (!b.html && !b.h) return '';
+    return '<p class="clause">' + (b.h ? '<span class="cl-h">' + esc(b.h) + '</span>' : '') + b.html + '</p>';
+  }).join('');
+  if (items.length === 0) {
+    paperHtml += '<p class="no-risk">🕊️ 위험 패턴이 발견되지 않았어요. 정말 안전한지 금액·기한·당사자는 한 번 더 직접 확인해 보세요.</p>';
+  }
+  paper.innerHTML = paperHtml;
+
+  checklist.hidden = items.length === 0;
+  checklistItems.innerHTML = items.map((it) => {
+    const cats = [];
+    for (const r of it.rules) if (!cats.includes(r.label)) cats.push(r.label);
+    return '<button type="button" class="check-row" data-idx="' + it.idx + '">' +
+      '<span class="cr-num ' + it.sev + '">' + (it.idx + 1) + '</span>' +
+      '<span class="cr-body">' +
+        '<span class="cr-top"><span class="cr-cat">' + esc(cats.join(' · ')) + '</span><span class="cr-sev ' + it.sev + '">' + SEV_LABEL[it.sev] + '</span></span>' +
+        '<span class="cr-text">' + esc(it.sentence) + '</span>' +
+      '</span></button>';
+  }).join('');
+
+  resultEl.hidden = false;
+  scanPanel.hidden = true;
+}
+
+/* ============================================================
+   Loading / tabs
+   ============================================================ */
+function setActiveTab(key) {
+  tabs.forEach((t) => {
+    const on = t.dataset.doc === key;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', on ? 'true' : 'false');
+    t.tabIndex = on ? 0 : -1;
+  });
+}
+
+function loadDoc(key) {
+  setActiveTab(key);
+  pastePanel.hidden = true;
+  const token = ++loadToken;
+  if (key === 'paste') {
+    resultEl.hidden = true;
+    scanPanel.hidden = true;
+    pastePanel.hidden = false;
+    window.scrollTo(0, 0);
+    setTimeout(() => pasteText.focus({ preventScroll: true }), 30);
+    return;
+  }
+  const doc = DOCS[key];
+  if (!doc) return;
+  resultEl.hidden = true;
+  scanPanel.hidden = false;
+  scanText.textContent = key === 'receipt' ? '영수증 문장을 훑는 중…' : '위험 문장을 찾는 중…';
+  window.scrollTo(0, 0);
+  setTimeout(() => {
+    if (token !== loadToken) return;
+    renderDoc(doc);
+  }, 650);
+}
+
+function analyzePaste() {
+  const raw = pasteText.value.replace(/\r\n?/g, '\n').trim();
+  if (!raw) {
+    toast('점검할 문장을 먼저 붙여넣어 주세요');
+    pasteText.focus();
+    return;
+  }
+  const lines = raw.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const clauses = [];
+  let pendingHead = null;
+  for (const line of lines) {
+    const m = line.match(/^(제\s*\d+\s*조\s*\([^)]{1,40}\))\s*(.*)$/);
+    if (m) {
+      if (pendingHead) { clauses.push({ h: pendingHead, text: '' }); pendingHead = null; }
+      if (!m[2]) { pendingHead = m[1]; continue; }
+      clauses.push({ h: m[1], text: m[2] });
+      continue;
+    }
+    if (pendingHead) { clauses.push({ h: pendingHead, text: line }); pendingHead = null; }
+    else clauses.push({ h: null, text: line });
+  }
+  if (pendingHead) clauses.push({ h: pendingHead, text: '' });
+  const doc = {
+    key: 'paste',
+    badge: '내 문서 · 직접 붙여넣기',
+    title: '붙여넣은 문서',
+    sub: lines.length + '개 문단 · 총 ' + raw.length.toLocaleString('ko-KR') + '자 · 로컬 규칙으로 분석',
+    clauses,
+    derived: null
+  };
+  pastePanel.hidden = true;
+  resultEl.hidden = true;
+  scanPanel.hidden = false;
+  scanText.textContent = '위험 문장을 찾는 중…';
+  window.scrollTo(0, 0);
+  const token = ++loadToken;
+  setTimeout(() => {
+    if (token !== loadToken) return;
+    renderDoc(doc);
+  }, 520);
+}
+
+/* ============================================================
+   Sheet
+   ============================================================ */
+function openSheet(idx, opts) {
+  const it = state.items[idx];
+  if (!it) return;
+  const keepFocus = !!(opts && opts.keepFocus);
+  if (!state.sheetOpen && !keepFocus) lastSheetTrigger = document.activeElement;
+  state.activeIdx = idx;
+  state.sheetOpen = true;
+
+  sheetTags.innerHTML = '<span class="sev-chip ' + it.sev + '"><i></i>' + SEV_LABEL[it.sev] + '</span>' +
+    '<span class="sheet-cat">' + esc(it.rules.map((r) => r.icon + ' ' + r.label).join('  ·  ')) + '</span>';
+  sheetQuote.textContent = '\u201C' + it.sentence + '\u201D';
+
+  sheetBody.innerHTML = it.rules.map((r) =>
+    '<div class="rule-block">' +
+      '<div class="rule-cat">' + r.icon + ' ' + esc(r.label) + '</div>' +
+      '<p class="plain">' + esc(r.plain) + '</p>' +
+      '<div class="req-label">✍️ 이렇게 수정 요청해 보세요</div>' +
+      '<div class="req-box"><p>' + esc(r.request) + '</p></div>' +
+      '<button type="button" class="copy-btn" data-rule="' + r.id + '">📋 수정 요청 멘트 복사</button>' +
+    '</div>'
+  ).join('');
+
+  sheetPos.textContent = (idx + 1) + ' / ' + state.items.length;
+  prevBtn.disabled = state.items.length < 2;
+  nextBtn.disabled = state.items.length < 2;
+
+  backdrop.hidden = false;
+  sheet.hidden = false;
+  sheetBody.scrollTop = 0;
+  lockScroll();
+  if (appEl && 'inert' in appEl) appEl.inert = true;
+  if (!keepFocus || !sheet.contains(document.activeElement)) {
+    sheetClose.focus({ preventScroll: true });
+  }
+}
+
+function closeSheet() {
+  if (!state.sheetOpen) return;
+  state.sheetOpen = false;
+  sheet.hidden = true;
+  backdrop.hidden = true;
+  unlockScroll();
+  if (appEl && 'inert' in appEl) appEl.inert = false;
+  const t = lastSheetTrigger;
+  lastSheetTrigger = null;
+  if (t && document.contains(t) && typeof t.focus === 'function') {
+    try { t.focus({ preventScroll: true }); } catch (e) { t.focus(); }
+  }
+}
+
+function stepSheet(dir) {
+  if (!state.sheetOpen || state.items.length < 2) return;
+  const n = state.items.length;
+  openSheet((state.activeIdx + dir + n) % n, { keepFocus: true });
+}
+
+function lockScroll() {
+  document.documentElement.classList.add('sheet-open');
+}
+function unlockScroll() {
+  document.documentElement.classList.remove('sheet-open');
+}
+
+function trapSheetFocus(e) {
+  const focusables = $$('button:not([disabled]), [href], input, textarea, select, [tabindex]:not([tabindex="-1"])', sheet)
+    .filter((el) => el.getClientRects().length > 0);
+  if (!focusables.length) { e.preventDefault(); return; }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (!sheet.contains(active)) { e.preventDefault(); first.focus(); return; }
+  if (e.shiftKey && active === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+}
+
+/* ============================================================
+   Clipboard + toast
+   ============================================================ */
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext !== false) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) { /* fall through to legacy path */ }
+  try {
+    const prevFocus = document.activeElement;
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.setAttribute('tabindex', '-1');
+    ta.setAttribute('aria-hidden', 'true');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '-9999px';
+    ta.style.opacity = '0';
+    ta.style.fontSize = '16px';
+    document.body.appendChild(ta);
+    ta.focus({ preventScroll: true });
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (prevFocus && document.contains(prevFocus) && typeof prevFocus.focus === 'function') {
+      try { prevFocus.focus({ preventScroll: true }); } catch (e2) { prevFocus.focus(); }
+    }
+    return ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+let toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2300);
+}
+
+/* ============================================================
+   Events
+   ============================================================ */
+tabs.forEach((t) => t.addEventListener('click', () => loadDoc(t.dataset.doc)));
+$('#tabs').addEventListener('keydown', (e) => {
+  const cur = e.target.closest('.tab');
+  if (!cur) return;
+  const i = tabs.indexOf(cur);
+  let ni = -1;
+  if (e.key === 'ArrowRight') ni = (i + 1) % tabs.length;
+  else if (e.key === 'ArrowLeft') ni = (i - 1 + tabs.length) % tabs.length;
+  else if (e.key === 'Home') ni = 0;
+  else if (e.key === 'End') ni = tabs.length - 1;
+  if (ni >= 0) { e.preventDefault(); tabs[ni].focus(); loadDoc(tabs[ni].dataset.doc); }
+});
+
+$('#btnAnalyze').addEventListener('click', analyzePaste);
+$('#btnExample').addEventListener('click', () => {
+  pasteText.value = PASTE_EXAMPLE;
+  pasteText.focus();
+});
+pasteText.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') analyzePaste();
+});
+
+paper.addEventListener('click', (e) => {
+  const m = e.target.closest('mark.hl');
+  if (m) openSheet(Number(m.dataset.idx));
+});
+paper.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('mark.hl')) {
+    e.preventDefault();
+    openSheet(Number(e.target.dataset.idx));
+  }
+});
+checklistItems.addEventListener('click', (e) => {
+  const b = e.target.closest('.check-row');
+  if (b) openSheet(Number(b.dataset.idx));
+});
+
+sheetClose.addEventListener('click', closeSheet);
+backdrop.addEventListener('click', closeSheet);
+prevBtn.addEventListener('click', () => stepSheet(-1));
+nextBtn.addEventListener('click', () => stepSheet(1));
+
+sheetBody.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.copy-btn');
+  if (!btn) return;
+  const rule = RULES.find((r) => r.id === btn.dataset.rule);
+  if (!rule) return;
+  const ok = await copyText(rule.request);
+  toast(ok ? '수정 요청 멘트를 복사했어요 ✓' : '복사가 안 되면 문구를 길게 눌러 직접 복사해 주세요');
+  if (ok) {
+    const orig = btn.textContent;
+    btn.textContent = '✓ 복사됐어요!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = orig; btn.classList.remove('copied'); }, 1700);
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!state.sheetOpen) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+  if (e.key === 'ArrowLeft') { stepSheet(-1); return; }
+  if (e.key === 'ArrowRight') { stepSheet(1); return; }
+  if (e.key === 'Tab') trapSheetFocus(e);
+});
+
+$$('.plan-btn').forEach((b) => b.addEventListener('click', () => {
+  const plan = b.dataset.plan;
+  if (plan === 'free') {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('무료 체험은 하루 3건까지예요 — 이 데모에서는 제한 없이 써 볼 수 있어요');
+  } else if (plan === 'global') {
+    toast('글로벌 $4.99/mo 요금제는 준비 중이에요 — 아직 결제되지 않아요');
+  } else {
+    toast('프로 요금제는 준비 중이에요 — 이 데모에서는 결제되지 않아요');
+  }
+}));
+
+/* ============================================================
+   Init — 첫 샘플을 1초 스캔으로 자동 표시
+   ============================================================ */
+loadDoc('freelance');
+})();
+</script>
+</body>
+</html>
